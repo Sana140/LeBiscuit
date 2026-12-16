@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Biscuit Scan</title>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Biscuit Scan">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- En-tête : logo + changement de langue -->
+  <header class="topbar">
+    <img src="img/logo.png" alt="Le Biscuit — Noble Croquant" class="logo">
+    <button id="btn-lang" class="lang-btn" type="button" aria-label="Langue / اللغة">عربي</button>
+  </header>
+
+  <!-- ===================== PANIER OUVERT ===================== -->
+  <main id="view-cart" class="view">
+    <section class="hero">
+      <h1 data-i18n="scan">Scanner</h1>
+    </section>
+
+    <section class="scan-card card">
+      <div class="reader-wrap" id="reader-wrap">
+        <div id="reader" class="reader"></div>
+        <div class="reader-placeholder" id="reader-placeholder">
+          <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path fill="currentColor" d="M3 5v4h2V5h4V3H5a2 2 0 0 0-2 2Zm2 10H3v4a2 2 0 0 0 2 2h4v-2H5v-4Zm14 4h-4v2h4a2 2 0 0 0 2-2v-4h-2v4Zm0-16h-4v2h4v4h2V5a2 2 0 0 0-2-2ZM7 7h1.5v10H7V7Zm3 0h1v10h-1V7Zm2.5 0H15v10h-2.5V7Zm3.5 0h1v10h-1V7Z"/></svg>
+          <span data-i18n="cameraHint">Visez le code-barres dans le cadre</span>
+        </div>
+      </div>
+      <button id="btn-camera" class="btn btn-primary btn-block" type="button" data-i18n="startCamera">Démarrer la caméra</button>
+
+      <form id="manual-form" class="manual" autocomplete="off">
+        <input id="manual-input" type="search" enterkeyhint="go" list="product-list"
+               data-i18n-ph="manualPlaceholder" placeholder="Code ou nom du produit" aria-label="Code">
+        <button class="btn btn-dark" type="submit" data-i18n="add">Ajouter</button>
+      </form>
+      <datalist id="product-list"></datalist>
+    </section>
+
+    <!-- Dernier article scanné (avec image) -->
+    <div id="last-scan" class="last-scan" hidden aria-live="polite"></div>
+
+    <section class="cart">
+      <h2><span data-i18n="cart">Panier</span> <small id="cart-count"></small></h2>
+      <p id="cart-empty" class="empty" data-i18n="emptyCart">Le panier est vide.</p>
+      <ul id="cart-lines" class="lines"></ul>
+      <p class="links"><a href="labels.html" data-i18n="labels">Planche d’étiquettes</a></p>
+    </section>
+
+    <!-- Barre fixe : total + actions -->
+    <footer class="checkout-bar">
+      <div class="total-row">
+        <span data-i18n="total">Total</span>
+        <strong id="cart-total" class="amount">0,000 DT</strong>
+      </div>
+      <div class="actions">
+        <button id="btn-clear" class="btn btn-ghost" type="button" data-i18n="clearCart">Vider le panier</button>
+        <button id="btn-close" class="btn btn-primary" type="button" data-i18n="closeCart">Fermer le panier</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ===================== PANIER FERMÉ ===================== -->
+  <main id="view-closed" class="view closed" hidden>
+    <p class="closed-title" data-i18n="closedTitle">Total à payer</p>
+    <p id="closed-total" class="closed-total amount"></p>
+    <div class="barcode-box" id="barcode-box">
+      <svg id="total-barcode" role="img" aria-label="Code-barres du total"></svg>
+      <p class="hint" data-i18n="scanAtCheckout">Présentez ce code-barres à la caisse</p>
+      <p id="barcode-error" class="error" hidden></p>
+    </div>
+    <div class="closed-actions">
+      <button id="btn-bright" class="btn btn-dark" type="button" data-i18n="maxBrightness">Luminosité max</button>
+      <button id="btn-receipt" class="btn btn-ghost" type="button" data-i18n="saveReceipt">Enregistrer le reçu</button>
+    </div>
+    <ul id="closed-lines" class="summary"></ul>
+    <p id="wake-note" class="hint" hidden data-i18n="wakeLockOff"></p>
+    <button id="btn-new" class="btn btn-primary btn-block" type="button" data-i18n="newCart">Nouveau panier</button>
+  </main>
+
+  <!-- Plein écran du code-barres (bouton Luminosité max) -->
+  <div id="bright-overlay" class="bright-overlay" hidden>
+    <svg id="bright-barcode"></svg>
+    <p id="bright-total" class="amount"></p>
+    <p class="hint" data-i18n="brightnessTip"></p>
+  </div>
+
+  <!-- ===================== DIALOGUES ===================== -->
+  <dialog id="dlg-weight" class="dlg">
+    <form method="dialog">
+      <div class="dlg-product" id="weight-product"></div>
+      <label><span data-i18n="weightPrompt">Entrez le poids en grammes</span>
+        <input id="weight-input" type="number" inputmode="numeric" min="1" step="1" required>
+      </label>
+      <p id="weight-preview" class="preview"></p>
+      <div class="dlg-actions">
+        <button value="cancel" class="btn btn-ghost" formnovalidate data-i18n="cancel">Annuler</button>
+        <button value="ok" class="btn btn-primary" data-i18n="ok">Valider</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-unknown" class="dlg">
+    <form method="dialog">
+      <h3 data-i18n="unknownTitle">Article introuvable</h3>
+      <p class="muted" data-i18n="unknownText"></p>
+      <p class="code-chip" id="unknown-code"></p>
+      <label><span data-i18n="description">Description</span>
+        <input id="unknown-name" type="text" required>
+      </label>
+      <fieldset class="seg">
+        <legend data-i18n="soldBy">Vendu</legend>
+        <label><input type="radio" name="unknown-mode" value="unit" checked> <span data-i18n="byUnit">à la pièce</span></label>
+        <label><input type="radio" name="unknown-mode" value="weight"> <span data-i18n="byWeight">au kilo</span></label>
+      </fieldset>
+      <label><span id="unknown-price-label" data-i18n="priceDT">Prix (DT)</span>
+        <input id="unknown-price" type="text" inputmode="decimal" required placeholder="0,000">
+      </label>
+      <label id="unknown-weight-wrap" hidden><span data-i18n="weight">Poids (g)</span>
+        <input id="unknown-weight" type="number" inputmode="numeric" min="1" step="1">
+      </label>
+      <p id="unknown-error" class="error" hidden></p>
+      <div class="dlg-actions">
+        <button value="cancel" class="btn btn-ghost" formnovalidate data-i18n="cancel">Annuler</button>
+        <button value="ok" class="btn btn-primary" data-i18n="save">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-confirm" class="dlg">
+    <form method="dialog">
+      <p id="confirm-text" class="confirm-text"></p>
+      <div class="dlg-actions">
+        <button value="cancel" class="btn btn-ghost" data-i18n="cancel">Annuler</button>
+        <button value="ok" class="btn btn-primary" data-i18n="ok">Valider</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <!-- Bibliothèques (copiées localement pour le hors-ligne) -->
+  <script src="vendor/html5-qrcode.min.js"></script>
+  <script src="vendor/JsBarcode.all.min.js"></script>
+  <!-- Application -->
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/money.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/total-barcode.js"></script>
+  <script src="js/scanner.js"></script>
+  <script src="js/receipt.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
