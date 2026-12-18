@@ -1,0 +1,53 @@
+<!DOCTYPE html><html><head><style>
+@font-face{font-family:Pacifico;src:url(pacifico-latin-400-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:800;src:url(nunito-latin-800-normal.woff2)}
+body{margin:0;background:transparent}
+#mark,#full,#icon,#mask{display:inline-block}
+</style></head><body>
+<div id="icon"></div><div id="mask"></div><div id="mark"></div><div id="full"></div>
+<script>
+// Bord festonné (tartelette / biscuit) : n bosses autour d'un cercle.
+function scallop(cx, cy, r, n, bump){
+  let d='';
+  for(let i=0;i<n;i++){
+    const a0=i/n*2*Math.PI, a1=(i+1)/n*2*Math.PI;
+    const x0=cx+r*Math.cos(a0), y0=cy+r*Math.sin(a0), x1=cx+r*Math.cos(a1), y1=cy+r*Math.sin(a1);
+    if(i===0) d+=`M${x0.toFixed(2)},${y0.toFixed(2)}`;
+    d+=` A${bump},${bump} 0 0 1 ${x1.toFixed(2)},${y1.toFixed(2)}`;
+  }
+  return d+'Z';
+}
+// Médaillon : tartelette dorée, disque mer de Zarzis, soleil couchant, vagues, palmier.
+function badge(size, withText){
+  const c=size/2, R=size*0.47, r=size*0.385;
+  const bump=(2*Math.PI*R/22)/1.75;
+  const id='c'+Math.random().toString(36).slice(2,7);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+   <defs><clipPath id="${id}"><circle cx="${c}" cy="${c}" r="${r}"/></clipPath>
+   <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b4f6c"/><stop offset="0.62" stop-color="#1b8a99"/><stop offset="0.63" stop-color="#1aa6a6"/></linearGradient></defs>
+   <path d="${scallop(c,c,R,22,bump)}" fill="#e8a33d"/>
+   <circle cx="${c}" cy="${c}" r="${R*0.9}" fill="#c9822a" opacity=".35"/>
+   <g clip-path="url(#${id})">
+     <rect x="0" y="0" width="${size}" height="${size}" fill="url(#${id}s)"/>
+     <circle cx="${c}" cy="${c+size*0.04}" r="${size*0.15}" fill="#ffc857"/>
+     <rect x="0" y="${c+size*0.04}" width="${size}" height="${size}" fill="#1aa6a6"/>
+     ${[0,1,2].map(k=>{const y=c+size*(0.08+k*0.075);let d=`M0,${y}`;for(let x=0;x<=size;x+=size/8){d+=` q${size/32},${-size*0.025} ${size/16},0 t${size/16},0`;}return `<path d="${d}" stroke="#fffdf8" stroke-width="${size*0.016}" fill="none" stroke-linecap="round" opacity="${0.9-k*0.25}"/>`}).join('')}
+     <rect x="0" y="${c+size*0.27}" width="${size}" height="${size}" fill="#f6e7c8"/>
+     <g transform="translate(${c+size*0.2},${c+size*0.3})" fill="#3f7d4e">
+       <path d="M0,0 C${-size*0.01},${-size*0.12} ${size*0.005},${-size*0.2} ${size*0.02},${-size*0.27}" stroke="#7a5230" stroke-width="${size*0.022}" fill="none" stroke-linecap="round"/>
+       ${[-150,-115,-75,-35,0].map(a=>`<path transform="translate(${size*0.02},${-size*0.27}) rotate(${a})" d="M0,0 q${size*0.06},${-size*0.035} ${size*0.13},${size*0.02} q${-size*0.07},${-size*0.005} ${-size*0.13},${-size*0.02}Z"/>`).join('')}
+     </g>
+   </g>
+   <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#fffdf8" stroke-width="${size*0.018}"/>
+   ${withText?`<text x="${c}" y="${c+size*0.035}" text-anchor="middle" font-family="Pacifico" font-size="${size*0.2}" fill="#fffdf8" stroke="#0b4f6c" stroke-width="${size*0.012}" paint-order="stroke">Douja</text>`:''}
+  </svg>`;
+}
+document.getElementById('icon').innerHTML=badge(512,true);
+document.getElementById('mark').innerHTML=badge(240,false);
+// Logo horizontal pour l'en-tête (fond bleu profond)
+document.getElementById('full').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="760" height="252" viewBox="0 0 760 252">
+  ${badge(240,false).replace('<svg ','<svg x="0" y="0" ')}
+  <text x="262" y="140" font-family="Pacifico" font-size="118" fill="#fffdf8">Douja</text>
+  <text x="272" y="240" font-family="Nunito" font-weight="800" font-size="34" letter-spacing="9" fill="#ffc857">SCAN · ZARZIS</text>
+</svg>`;
+</script></body></html>

@@ -6,7 +6,7 @@
 const I18n = (() => {
   const dict = {
     fr: {
-      appName: 'Biscuit Scan',
+      appName: 'Douja Scan',
       scan: 'Scanner',
       startCamera: 'Démarrer la caméra',
       stopCamera: 'Arrêter la caméra',
@@ -66,7 +66,7 @@ const I18n = (() => {
       barcodeError: 'Montant incompatible avec le format du code-barres (voir config.js).',
     },
     ar: {
-      appName: 'بيسكوي سكان',
+      appName: 'دوجة سكان',
       scan: 'سكاني',
       startCamera: 'شعّل الكاميرا',
       stopCamera: 'طفّي الكاميرا',

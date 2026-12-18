@@ -4,8 +4,8 @@
  * - Ensuite : réponses depuis le cache, mise à jour en arrière-plan.
  * Après une modification du code, augmentez VERSION pour forcer la mise à jour.
  */
-const VERSION = 'v1';
-const CACHE = 'biscuit-scan-' + VERSION;
+const VERSION = 'v2';
+const CACHE = 'douja-scan-' + VERSION;
 
 const SHELL = [
   './', 'index.html', 'labels.html', 'manifest.json', 'css/style.css',
@@ -13,11 +13,10 @@ const SHELL = [
   'js/total-barcode.js', 'js/scanner.js', 'js/receipt.js', 'js/app.js', 'js/labels.js',
   'vendor/html5-qrcode.min.js', 'vendor/JsBarcode.all.min.js',
   'img/logo.png', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
-  'fonts/dm-sans-latin-400-normal.woff2', 'fonts/dm-sans-latin-500-normal.woff2',
-  'fonts/dm-sans-latin-700-normal.woff2', 'fonts/dm-sans-latin-ext-400-normal.woff2',
-  'fonts/kalnia-latin-500-normal.woff2', 'fonts/kalnia-latin-600-normal.woff2',
-  'fonts/almarai-arabic-400-normal.woff2', 'fonts/almarai-arabic-700-normal.woff2',
-  'fonts/almarai-arabic-800-normal.woff2',
+  'fonts/fraunces-latin-600-normal.woff2', 'fonts/fraunces-latin-700-normal.woff2',
+  'fonts/nunito-latin-400-normal.woff2', 'fonts/nunito-latin-600-normal.woff2',
+  'fonts/nunito-latin-800-normal.woff2', 'fonts/el-messiri-arabic-400-normal.woff2',
+  'fonts/el-messiri-arabic-600-normal.woff2', 'fonts/el-messiri-arabic-700-normal.woff2',
   'products/products.json',
 ];
 
@@ -39,7 +38,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k.startsWith('biscuit-scan-') && k !== CACHE).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => /^(douja|biscuit)-scan-/.test(k) && k !== CACHE).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });

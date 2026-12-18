@@ -71,6 +71,6 @@ window.APP_CONFIG = {
   },
 
   /* ---------- Divers ---------- */
-  storagePrefix: 'biscuit.',   // clés localStorage
+  storagePrefix: 'biscuit.',   // clés localStorage (inchangé : garde le panier et les articles déjà mémorisés)
   defaultLang: 'fr',           // 'fr' ou 'ar'
 };

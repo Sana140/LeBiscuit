@@ -3,18 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Étiquettes — Biscuit Scan</title>
+  <title>Étiquettes — Douja Scan</title>
   <link rel="stylesheet" href="css/style.css">
   <style>
     /* Planche d'étiquettes imprimable (A4, 3 colonnes) */
     body { background: #fff; }
+    .bar { background: var(--sea); }
     .bar { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
     .bar input { max-width: 260px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; padding: 14px; }
-    .lbl { border: 1px dashed #ccc; border-radius: 10px; padding: 8px; text-align: center; break-inside: avoid; page-break-inside: avoid; }
-    .lbl img { width: 70px; height: 70px; object-fit: contain; }
-    .lbl .num { font: 700 1.6rem var(--font); color: var(--red); }
-    .lbl .name { font-weight: 700; font-size: 0.9rem; min-height: 2.4em; }
+    .lbl { border: 2px dotted var(--gold); border-radius: 18px; background: var(--lime); padding: 8px; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+    .lbl img { width: 70px; height: 70px; object-fit: contain; border-radius: 50%; background: var(--sand); }
+    .lbl .num { font: 700 1.6rem var(--font); color: var(--sea); }
+    .lbl .name { font-family: var(--font-title); color: var(--sea); font-weight: 700; font-size: 0.9rem; min-height: 2.4em; }
     .lbl .price { font-size: 0.8rem; color: var(--muted); }
     .lbl svg { width: 100%; height: 70px; }
     @media print {
@@ -27,7 +28,7 @@
 </head>
 <body>
   <div class="bar">
-    <a href="./" class="btn btn-ghost">← Biscuit Scan</a>
+    <a href="./" class="btn btn-ghost">← Douja Scan</a>
     <input id="filter" type="search" placeholder="Filtrer…">
     <button class="btn btn-primary" onclick="window.print()">Imprimer</button>
   </div>

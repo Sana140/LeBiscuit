@@ -1,6 +1,6 @@
-# Biscuit Scan
+# Douja Scan
 
-Panier de scan pour iPhone (PWA, sans serveur) aux couleurs de **Le Biscuit**.
+Panier de scan pour iPhone (PWA, sans serveur), au style « pâtisserie de Zarzis ».
 Vous scannez les articles, ajustez le panier, puis vous le fermez : l'app affiche
 le total et un code-barres de ce total, que la caisse peut lire.
 
@@ -25,6 +25,14 @@ le total et un code-barres de ce total, que la caisse peut lire.
 - **Code inconnu** : saisissez le nom et le prix. L'article est mémorisé sur le téléphone pour les prochains scans.
 - Le panier est enregistré automatiquement et retrouvé après une fermeture de l'app.
 - Bouton **FR / عربي** : interface en français ou en arabe tunisien.
+
+## Design
+- Couleurs de Zarzis : mer profonde `#0b4f6c`, lagon turquoise `#1aa6a6`, sable `#f6e7c8`,
+  murs blanchis `#fffdf8`, or du couchant `#e8a33d`, palmier `#3f7d4e` (variables en haut de `css/style.css`).
+- Esprit pâtisserie : cartes « tartelette » à liseré pointillé, bords festonnés, boutons en relief.
+- Polices : Fraunces (titres), Nunito (texte), El Messiri (arabe).
+- Logo : médaillon festonné (soleil couchant sur la mer, palmier). Source dans `tools/logo/` :
+  `node tools/logo/render.js $(pwd)/tools/logo $(pwd)` regénère `img/logo.png` et `img/mark.png`.
 
 ## Configuration : `js/config.js`
 - `currency` : devise et 3 décimales. Tous les montants sont des **entiers en millimes**.

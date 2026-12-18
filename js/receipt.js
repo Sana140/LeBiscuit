@@ -25,14 +25,16 @@ const Receipt = (() => {
 
   async function build(state) {
     const rtl = I18n.lang === 'ar';
-    const font = rtl ? 'Almarai, "DM Sans", sans-serif' : '"DM Sans", sans-serif';
+    const font = rtl ? '"El Messiri", Nunito, sans-serif' : 'Nunito, sans-serif';
+    const SEA = '#0b4f6c', GOLD = '#e8a33d', INK = '#17323f';
     const lines = state.lines;
     const logo = await loadImage('img/logo.png');
     const bc = document.createElement('canvas');
     TotalBarcode.render(bc, state.total, { width: 3, height: 150, fontSize: 24 });
 
-    const logoH = logo ? Math.round(logo.height * 260 / logo.width) : 0;
-    const H = PAD + logoH + 90 + lines.length * 64 + 140 + bc.height + PAD + 30;
+    const logoW = 340;
+    const logoH = logo ? Math.round(logo.height * logoW / logo.width) : 0;
+    const H = logoH + 2 * PAD + 90 + lines.length * 64 + 140 + bc.height + PAD + 30;
     const cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d');
@@ -44,27 +46,30 @@ const Receipt = (() => {
     const alignEnd = rtl ? 'left' : 'right';
 
     let y = PAD;
-    if (logo) { ctx.drawImage(logo, (W - 260) / 2, y, 260, logoH); y += logoH + 20; }
+    // Bandeau mer avec le logo (texte du logo clair : il lui faut un fond foncé)
+    ctx.fillStyle = SEA; ctx.fillRect(0, 0, W, logoH + 2 * PAD - 10);
+    if (logo) ctx.drawImage(logo, (W - logoW) / 2, PAD - 5, logoW, logoH);
+    y = logoH + 2 * PAD + 10;
 
-    ctx.fillStyle = '#303133';
-    ctx.font = `500 24px ${font}`;
+    ctx.fillStyle = INK;
+    ctx.font = `600 24px ${font}`;
     ctx.textAlign = 'center';
     const d = new Date(state.closedAt || Date.now());
     ctx.fillText(d.toLocaleString(rtl ? 'ar-TN' : 'fr-TN'), W / 2, y + 24);
     y += 50;
-    ctx.strokeStyle = '#eaeaea'; ctx.lineWidth = 2;
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.setLineDash([3, 7]);
     ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
     y += 20;
 
     lines.forEach((l) => {
       const qty = l.mode === 'weight' ? `${l.grams} g` : `${l.qty} × ${Money.format(l.price)}`;
-      ctx.textAlign = alignStart; ctx.fillStyle = '#303133';
-      ctx.font = `500 26px ${font}`;
+      ctx.textAlign = alignStart; ctx.fillStyle = SEA;
+      ctx.font = `700 26px ${font}`;
       ctx.fillText(fit(ctx, l.name, W - 2 * PAD - 190), start, y + 26);
       ctx.font = `400 20px ${font}`; ctx.fillStyle = '#777';
       ctx.fillText(`#${l.code} · ${qty}`, start, y + 52);
-      ctx.textAlign = alignEnd; ctx.fillStyle = '#303133';
-      ctx.font = `700 26px ${font}`;
+      ctx.textAlign = alignEnd; ctx.fillStyle = INK;
+      ctx.font = `800 26px ${font}`;
       ctx.fillText(Money.format(Cart.subtotal(l)), end, y + 26);
       y += 64;
     });
@@ -72,9 +77,9 @@ const Receipt = (() => {
     y += 10;
     ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
     y += 60;
-    ctx.textAlign = alignStart; ctx.fillStyle = '#303133'; ctx.font = `700 34px ${font}`;
+    ctx.textAlign = alignStart; ctx.fillStyle = SEA; ctx.font = `800 34px ${font}`;
     ctx.fillText(I18n.t('total'), start, y);
-    ctx.textAlign = alignEnd; ctx.fillStyle = '#d72128'; ctx.font = `700 44px ${font}`;
+    ctx.textAlign = alignEnd; ctx.fillStyle = SEA; ctx.font = `800 44px ${font}`;
     ctx.fillText(Money.formatWithSymbol(state.total), end, y);
     y += 50;
     const bw = Math.min(bc.width, W - 2 * PAD);
@@ -86,7 +91,7 @@ const Receipt = (() => {
   /** Génère et propose l'enregistrement (partage iOS ou téléchargement). */
   async function saveImage(state) {
     const blob = await build(state);
-    const name = `recu-biscuit-${(state.closedAt || '').slice(0, 16).replace(/[:T]/g, '-')}.png`;
+    const name = `recu-douja-${(state.closedAt || '').slice(0, 16).replace(/[:T]/g, '-')}.png`;
     const file = new File([blob], name, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: I18n.t('receipt') }); return; } catch (e) {
