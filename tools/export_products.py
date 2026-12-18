@@ -147,6 +147,7 @@ def main():
         "products": products,
     }, ensure_ascii=False, indent=1), "utf-8")
     print(f"\n{len(products)} produits -> {OUT_JSON}")
+    print("Pensez à relancer tools/make_prices.py pour les fichiers de prix.")
 
 
 if __name__ == "__main__":

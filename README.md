@@ -34,10 +34,21 @@ le total et un code-barres de ce total, que la caisse peut lire.
 - Logo : médaillon festonné (soleil couchant sur la mer, palmier). Source dans `tools/logo/` :
   `node tools/logo/render.js $(pwd)/tools/logo $(pwd)` regénère `img/logo.png` et `img/mark.png`.
 
+## Deux listes de prix (projet scolaire)
+- `products/prices-old.json` : prix actuels (ceux du site).
+- `products/prices-new.json` : prix actuels + 1,500 DT (sur le prix affiché : par pièce, par 100 g ou par kg).
+- Générés par `python3 tools/make_prices.py` (variable `INCREASE` pour changer l'écart).
+- L'app affiche et calcule avec les **nouveaux prix** (panier, sous-totaux, total).
+- L'écran final et le reçu affichent **les deux totaux et l'écart**, avec une étiquette claire.
+  Le **code-barres contient le total aux anciens prix**, et c'est écrit juste au-dessus.
+- Chaque ligne du panier et du reçu indique aussi son sous-total à l'ancien prix.
+- Article inconnu : on saisit le nouveau prix et, si on veut, l'ancien (par défaut identique).
+
 ## Configuration : `js/config.js`
 - `currency` : devise et 3 décimales. Tous les montants sont des **entiers en millimes**.
 - `scanner` : formats lus et délai anti-doublon.
 - `products` : emplacement du catalogue.
+- `prices` : emplacement des deux fichiers de prix.
 - **`totalBarcode` : format du code-barres du total pour la caisse.** Vous pouvez y régler la symbologie, l'unité (millimes ou dinars), le préfixe, le suffixe et la longueur fixe. Une fonction `custom` permet aussi un format entièrement libre. Par défaut : Code 128, montant en millimes (12,500 DT → `12500`).
 
 ## Catalogue produits

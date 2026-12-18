@@ -64,6 +64,13 @@ const I18n = (() => {
       wakeLockOff: 'Mise en veille non bloquée : gardez l’écran actif.',
       receiptSaved: 'Reçu prêt',
       barcodeError: 'Montant incompatible avec le format du code-barres (voir config.js).',
+      newPricesTotal: 'Total (nouveaux prix)',
+      oldPricesTotal: 'Total aux anciens prix',
+      difference: 'Écart',
+      barcodeIsOld: 'Code-barres : total aux anciens prix',
+      oldPriceShort: 'ancien prix',
+      oldPriceOptional: 'Ancien prix (DT, facultatif)',
+      oldPricePerKgOptional: 'Ancien prix au kg (DT, facultatif)',
     },
     ar: {
       appName: 'دوجة سكان',
@@ -124,6 +131,13 @@ const I18n = (() => {
       wakeLockOff: 'الشاشة تنجم تطفى: خلّيها شاعلة.',
       receiptSaved: 'الوصل حاضر',
       barcodeError: 'المبلغ ما يمشيش مع شكل الكود-بار (شوف config.js).',
+      newPricesTotal: 'المجموع (الأسوام الجديدة)',
+      oldPricesTotal: 'المجموع بالأسوام القديمة',
+      difference: 'الفرق',
+      barcodeIsOld: 'الكود-بار: المجموع بالأسوام القديمة',
+      oldPriceShort: 'السوم القديم',
+      oldPriceOptional: 'السوم القديم (د.ت، موش لازم)',
+      oldPricePerKgOptional: 'سوم الكيلو القديم (د.ت، موش لازم)',
     },
   };
 

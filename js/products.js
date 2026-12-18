@@ -8,7 +8,8 @@
  *    Products.search(texte)              -> recherche par nom (saisie manuelle)
  *
  *  Format d'un Produit :
- *    { code, name, price (millimes), mode: 'unit'|'weight',
+ *    { code, name, price (millimes, NOUVEAU prix), oldPrice (millimes, ancien prix),
+ *      mode: 'unit'|'weight',
  *      refG (grammes du prix si mode weight), unitLabel, image (URL|null) }
  *
  *  Pour brancher une autre source (API, autre fichier...), il suffit de
@@ -21,11 +22,14 @@ const Products = (() => {
   let loading = null;
 
   /** Convertit une entrée de products.json en Produit. */
-  function fromCatalog(p) {
+  function fromCatalog(p, newPrices, oldPrices) {
+    const code = String(p.code);
+    const oldPrice = oldPrices[code] ?? p.price;
     return {
-      code: String(p.code),
+      code,
       name: p.name,
-      price: p.price,
+      price: newPrices[code] ?? oldPrice,   // prix affiché partout
+      oldPrice,                             // prix de référence (code-barres)
       mode: p.mode === 'weight' ? 'weight' : 'unit',
       refG: p.ref_g || null,
       unitLabel: p.unit_label || '',
@@ -38,11 +42,15 @@ const Products = (() => {
   function loadCatalog() {
     if (catalog) return Promise.resolve(catalog);
     if (!loading) {
-      loading = fetch(cfg().products.catalogUrl)
-        .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then((data) => {
+      const getJson = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(url + ' HTTP ' + r.status); return r.json(); });
+      loading = Promise.all([
+        getJson(cfg().products.catalogUrl),
+        getJson(cfg().prices.new),
+        getJson(cfg().prices.old),
+      ])
+        .then(([data, newPrices, oldPrices]) => {
           catalog = new Map();
-          data.products.filter((p) => !p.retire).forEach((p) => catalog.set(String(p.code), fromCatalog(p)));
+          data.products.filter((p) => !p.retire).forEach((p) => catalog.set(String(p.code), fromCatalog(p, newPrices, oldPrices)));
           return catalog;
         })
         .catch((e) => { loading = null; console.error('Catalogue', e); catalog = null; return new Map(); });
@@ -72,14 +80,14 @@ const Products = (() => {
     if (hit) return { ...hit };
     const local = readLocal();
     const loc = local[raw] || local[norm];
-    return loc ? { ...loc, source: 'local' } : null;
+    return loc ? { ...loc, oldPrice: loc.oldPrice ?? loc.price, source: 'local' } : null;
   }
 
   /** Mémorise un article saisi manuellement (introuvable dans le catalogue). */
   function saveLocalProduct(p) {
     const local = readLocal();
     local[String(p.code).trim()] = {
-      code: String(p.code).trim(), name: p.name, price: p.price,
+      code: String(p.code).trim(), name: p.name, price: p.price, oldPrice: p.oldPrice ?? p.price,
       mode: p.mode, refG: p.mode === 'weight' ? 1000 : null,
       unitLabel: p.mode === 'weight' ? 'kg' : '', image: null,
     };

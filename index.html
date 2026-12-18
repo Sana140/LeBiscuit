@@ -61,6 +61,7 @@
         <span data-i18n="total">Total</span>
         <strong id="cart-total" class="amount">0,000 DT</strong>
       </div>
+      <p class="old-row"><span data-i18n="oldPricesTotal">Total aux anciens prix</span> <span id="cart-old-total" class="amount"></span></p>
       <div class="actions">
         <button id="btn-clear" class="btn btn-ghost" type="button" data-i18n="clearCart">Vider le panier</button>
         <button id="btn-close" class="btn btn-primary" type="button" data-i18n="closeCart">Fermer le panier</button>
@@ -70,11 +71,15 @@
 
   <!-- ===================== PANIER FERMÉ ===================== -->
   <main id="view-closed" class="view closed" hidden>
-    <p class="closed-title" data-i18n="closedTitle">Total à payer</p>
+    <p class="closed-title" data-i18n="newPricesTotal">Total (nouveaux prix)</p>
     <p id="closed-total" class="closed-total amount"></p>
+    <div class="compare">
+      <p><span data-i18n="oldPricesTotal">Total aux anciens prix</span> <strong id="closed-old-total" class="amount"></strong></p>
+      <p><span data-i18n="difference">Écart</span> <strong id="closed-diff" class="amount"></strong></p>
+    </div>
     <div class="barcode-box" id="barcode-box">
-      <svg id="total-barcode" role="img" aria-label="Code-barres du total"></svg>
-      <p class="hint" data-i18n="scanAtCheckout">Présentez ce code-barres à la caisse</p>
+      <p class="barcode-label" data-i18n="barcodeIsOld">Code-barres : total aux anciens prix</p>
+      <svg id="total-barcode" role="img" aria-label="Code-barres du total aux anciens prix"></svg>
       <p id="barcode-error" class="error" hidden></p>
     </div>
     <div class="closed-actions">
@@ -89,6 +94,7 @@
   <!-- Plein écran du code-barres (bouton Luminosité max) -->
   <div id="bright-overlay" class="bright-overlay" hidden>
     <svg id="bright-barcode"></svg>
+    <p class="barcode-label" data-i18n="barcodeIsOld"></p>
     <p id="bright-total" class="amount"></p>
     <p class="hint" data-i18n="brightnessTip"></p>
   </div>
@@ -123,6 +129,9 @@
       </fieldset>
       <label><span id="unknown-price-label" data-i18n="priceDT">Prix (DT)</span>
         <input id="unknown-price" type="text" inputmode="decimal" required placeholder="0,000">
+      </label>
+      <label><span id="unknown-old-label" data-i18n="oldPriceOptional">Ancien prix (DT, facultatif)</span>
+        <input id="unknown-old-price" type="text" inputmode="decimal" placeholder="0,000">
       </label>
       <label id="unknown-weight-wrap" hidden><span data-i18n="weight">Poids (g)</span>
         <input id="unknown-weight" type="number" inputmode="numeric" min="1" step="1">

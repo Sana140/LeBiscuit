@@ -4,7 +4,7 @@
  * - Ensuite : réponses depuis le cache, mise à jour en arrière-plan.
  * Après une modification du code, augmentez VERSION pour forcer la mise à jour.
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'douja-scan-' + VERSION;
 
 const SHELL = [
@@ -17,7 +17,7 @@ const SHELL = [
   'fonts/nunito-latin-400-normal.woff2', 'fonts/nunito-latin-600-normal.woff2',
   'fonts/nunito-latin-800-normal.woff2', 'fonts/el-messiri-arabic-400-normal.woff2',
   'fonts/el-messiri-arabic-600-normal.woff2', 'fonts/el-messiri-arabic-700-normal.woff2',
-  'products/products.json',
+  'products/products.json', 'products/prices-new.json', 'products/prices-old.json',
 ];
 
 self.addEventListener('install', (event) => {
@@ -55,7 +55,7 @@ self.addEventListener('fetch', (event) => {
       return res;
     }).catch(() => null);
     if (cached) {
-      if (req.url.endsWith('products.json')) event.waitUntil(network);
+      if (/products\/(products|prices-(new|old))\.json$/.test(req.url)) event.waitUntil(network);
       return cached;
     }
     const res = await network;

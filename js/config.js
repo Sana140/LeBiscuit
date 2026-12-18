@@ -40,8 +40,19 @@ window.APP_CONFIG = {
     baseUrl: 'products/',      // préfixe des chemins d'images du JSON
   },
 
-  /* ---------- Code-barres du TOTAL ----------
-   * Voici le format envoyé à la caisse. Modifiez ici uniquement.
+  /* ---------- Les deux listes de prix (projet scolaire) ----------
+   *  new : prix affichés et utilisés partout dans l'app (panier, reçu).
+   *  old : prix de référence. Le total à ces prix est affiché à côté du
+   *        nouveau total (écran final et reçu) et c'est lui que contient
+   *        le code-barres, avec une étiquette visible qui le dit.
+   *  Fichiers générés par tools/make_prices.py (format { "numéro": millimes }). */
+  prices: {
+    new: 'products/prices-new.json',
+    old: 'products/prices-old.json',
+  },
+
+  /* ---------- Code-barres du TOTAL (anciens prix) ----------
+   * Format du montant encodé. Modifiez ici uniquement.
    *
    *  format   : symbologie JsBarcode : 'CODE128', 'EAN13', 'CODE39', 'ITF'...
    *  unit     : 'millimes' (12,500 DT -> 12500) | 'dinars' (-> 12.500 avec decimalChar)

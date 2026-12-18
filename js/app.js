@@ -12,9 +12,10 @@
     readerWrap: $('#reader-wrap'), placeholder: $('#reader-placeholder'),
     manualForm: $('#manual-form'), manualInput: $('#manual-input'), datalist: $('#product-list'),
     lastScan: $('#last-scan'), lines: $('#cart-lines'), empty: $('#cart-empty'),
-    count: $('#cart-count'), total: $('#cart-total'),
+    count: $('#cart-count'), total: $('#cart-total'), oldTotal: $('#cart-old-total'),
     btnClear: $('#btn-clear'), btnClose: $('#btn-close'),
-    closedTotal: $('#closed-total'), closedLines: $('#closed-lines'),
+    closedTotal: $('#closed-total'), closedOld: $('#closed-old-total'), closedDiff: $('#closed-diff'),
+    closedLines: $('#closed-lines'),
     barcode: $('#total-barcode'), barcodeError: $('#barcode-error'),
     btnBright: $('#btn-bright'), btnReceipt: $('#btn-receipt'), btnNew: $('#btn-new'),
     overlay: $('#bright-overlay'), wakeNote: $('#wake-note'), toast: $('#toast'),
@@ -132,8 +133,10 @@
     const weightWrap = $('#unknown-weight-wrap');
     const err = $('#unknown-error');
     const priceLabel = $('#unknown-price-label');
+    const oldPrice = $('#unknown-old-price');
+    const oldLabel = $('#unknown-old-label');
     $('#unknown-code').textContent = code;
-    name.value = ''; price.value = ''; weight.value = '';
+    name.value = ''; price.value = ''; weight.value = ''; oldPrice.value = '';
     err.hidden = true;
     dlg.querySelector('input[value="unit"]').checked = true;
     const syncMode = () => {
@@ -142,6 +145,8 @@
       weight.required = w;
       priceLabel.dataset.i18n = w ? 'pricePerKg' : 'priceDT';
       priceLabel.textContent = I18n.t(priceLabel.dataset.i18n);
+      oldLabel.dataset.i18n = w ? 'oldPricePerKgOptional' : 'oldPriceOptional';
+      oldLabel.textContent = I18n.t(oldLabel.dataset.i18n);
     };
     dlg.querySelectorAll('input[name="unknown-mode"]').forEach((r) => { r.onchange = syncMode; });
     syncMode();
@@ -151,14 +156,20 @@
     okBtn.onclick = (e) => {
       const m = Money.parse(price.value);
       if (!name.value.trim()) { e.preventDefault(); err.textContent = I18n.t('required'); err.hidden = false; name.focus(); return; }
-      if (m === null) { e.preventDefault(); err.textContent = I18n.t('invalidPrice'); err.hidden = false; price.focus(); }
+      if (m === null) { e.preventDefault(); err.textContent = I18n.t('invalidPrice'); err.hidden = false; price.focus(); return; }
+      if (oldPrice.value.trim() && Money.parse(oldPrice.value) === null) {
+        e.preventDefault(); err.textContent = I18n.t('invalidPrice'); err.hidden = false; oldPrice.focus();
+      }
     };
 
     return new Promise((res) => {
       dlg.addEventListener('close', () => {
         if (dlg.returnValue === 'ok') {
           const mode = dlg.querySelector('input[name="unknown-mode"]:checked').value;
-          const p = { code, name: name.value.trim(), price: Money.parse(price.value), mode };
+          const newP = Money.parse(price.value);
+          // Ancien prix facultatif : à défaut, identique au nouveau.
+          const oldP = oldPrice.value.trim() ? Money.parse(oldPrice.value) : newP;
+          const p = { code, name: name.value.trim(), price: newP, oldPrice: oldP, mode };
           Products.saveLocalProduct(p);
           const full = { ...p, refG: mode === 'weight' ? 1000 : null, unitLabel: mode === 'weight' ? 'kg' : '', image: null };
           Cart.add(full, mode === 'weight' ? parseInt(weight.value, 10) : undefined);
@@ -253,7 +264,8 @@
                  <input class="f-qty" type="number" inputmode="numeric" min="0" step="1">
                  <button type="button" class="plus" aria-label="+">+</button>
                </div></div>`}
-        <div class="fld sub"><span>${esc(I18n.t('subtotal'))}</span><strong class="f-sub amount"></strong></div>
+        <div class="fld sub"><span>${esc(I18n.t('subtotal'))}</span><strong class="f-sub amount"></strong>
+          <small class="f-oldsub muted"></small></div>
       </div>`;
   }
 
@@ -265,6 +277,7 @@
     set('.f-qty', l.qty);
     set('.f-grams', l.grams ?? '');
     li.querySelector('.f-sub').innerHTML = ltr(Money.formatWithSymbol(Cart.subtotal(l)));
+    li.querySelector('.f-oldsub').innerHTML = `${esc(I18n.t('oldPriceShort'))} : ${ltr(Money.format(Cart.oldSubtotal(l)))}`;
     li.querySelector('.f-price').classList.remove('invalid');
   }
 
@@ -290,6 +303,7 @@
     el.count.textContent = lines.length ? `(${n} ${I18n.t('items')})` : '';
     el.empty.hidden = lines.length > 0;
     el.total.innerHTML = ltr(Money.formatWithSymbol(Cart.total()));
+    el.oldTotal.innerHTML = ltr(Money.formatWithSymbol(Cart.oldTotal()));
     el.btnClose.disabled = lines.length === 0;
     el.btnClear.disabled = lines.length === 0;
   }
@@ -341,10 +355,14 @@
 
   function renderClosed() {
     const s = Cart.state;
+    const oldTotal = s.oldTotal ?? s.total;   // paniers fermés avant l'ajout des deux prix
     el.closedTotal.innerHTML = ltr(Money.formatWithSymbol(s.total));
+    el.closedOld.innerHTML = ltr(Money.formatWithSymbol(oldTotal));
+    el.closedDiff.innerHTML = ltr((s.total - oldTotal >= 0 ? '+' : '') + Money.formatWithSymbol(s.total - oldTotal));
     el.barcodeError.hidden = true;
     try {
-      TotalBarcode.render(el.barcode, s.total);
+      // Le code-barres contient le total aux ANCIENS prix (étiquette visible au-dessus).
+      TotalBarcode.render(el.barcode, oldTotal);
     } catch (e) {
       console.error(e);
       el.barcode.innerHTML = '';
@@ -353,7 +371,8 @@
     }
     el.closedLines.innerHTML = s.lines.map((l) => `
       <li><span>${esc(l.name)} <small class="muted">${l.mode === 'weight' ? ltr(l.grams + ' g') : ltr('× ' + l.qty)}</small></span>
-      ${ltr(Money.format(Cart.subtotal(l)))}</li>`).join('');
+      <span class="sum-amounts">${ltr(Money.format(Cart.subtotal(l)))}
+      <small class="muted">${esc(I18n.t('oldPriceShort'))} ${ltr(Money.format(Cart.oldSubtotal(l)))}</small></span></li>`).join('');
   }
 
   async function showView() {
@@ -374,8 +393,9 @@
 
   function openBrightOverlay() {
     const s = Cart.state;
-    try { TotalBarcode.render($('#bright-barcode'), s.total, { width: 4, height: 220 }); } catch { /* erreur déjà affichée */ }
-    $('#bright-total').innerHTML = ltr(Money.formatWithSymbol(s.total));
+    const oldTotal = s.oldTotal ?? s.total;
+    try { TotalBarcode.render($('#bright-barcode'), oldTotal, { width: 4, height: 220 }); } catch { /* erreur déjà affichée */ }
+    $('#bright-total').innerHTML = ltr(Money.formatWithSymbol(oldTotal));
     el.overlay.hidden = false;
   }
 

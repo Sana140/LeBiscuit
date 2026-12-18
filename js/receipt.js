@@ -30,11 +30,13 @@ const Receipt = (() => {
     const lines = state.lines;
     const logo = await loadImage('img/logo.png');
     const bc = document.createElement('canvas');
-    TotalBarcode.render(bc, state.total, { width: 3, height: 150, fontSize: 24 });
+    const oldTotal = state.oldTotal ?? state.total;
+    // Le code-barres contient le total aux anciens prix ; c'est écrit au-dessus.
+    TotalBarcode.render(bc, oldTotal, { width: 3, height: 150, fontSize: 24 });
 
     const logoW = 340;
     const logoH = logo ? Math.round(logo.height * logoW / logo.width) : 0;
-    const H = logoH + 2 * PAD + 90 + lines.length * 64 + 140 + bc.height + PAD + 30;
+    const H = logoH + 2 * PAD + 90 + lines.length * 64 + 140 + 150 + bc.height + PAD + 30;
     const cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d');
@@ -67,7 +69,7 @@ const Receipt = (() => {
       ctx.font = `700 26px ${font}`;
       ctx.fillText(fit(ctx, l.name, W - 2 * PAD - 190), start, y + 26);
       ctx.font = `400 20px ${font}`; ctx.fillStyle = '#777';
-      ctx.fillText(`#${l.code} · ${qty}`, start, y + 52);
+      ctx.fillText(`#${l.code} · ${qty} · ${I18n.t('oldPriceShort')} ${Money.format(Cart.oldSubtotal(l))}`, start, y + 52);
       ctx.textAlign = alignEnd; ctx.fillStyle = INK;
       ctx.font = `800 26px ${font}`;
       ctx.fillText(Money.format(Cart.subtotal(l)), end, y + 26);
@@ -81,7 +83,18 @@ const Receipt = (() => {
     ctx.fillText(I18n.t('total'), start, y);
     ctx.textAlign = alignEnd; ctx.fillStyle = SEA; ctx.font = `800 44px ${font}`;
     ctx.fillText(Money.formatWithSymbol(state.total), end, y);
+    // Comparaison avec les anciens prix
     y += 50;
+    ctx.font = `600 26px ${font}`; ctx.fillStyle = INK;
+    ctx.textAlign = alignStart; ctx.fillText(I18n.t('oldPricesTotal'), start, y);
+    ctx.textAlign = alignEnd; ctx.fillText(Money.formatWithSymbol(oldTotal), end, y);
+    y += 40;
+    ctx.textAlign = alignStart; ctx.fillText(I18n.t('difference'), start, y);
+    ctx.textAlign = alignEnd; ctx.fillText((state.total - oldTotal >= 0 ? '+' : '') + Money.formatWithSymbol(state.total - oldTotal), end, y);
+    y += 60;
+    ctx.textAlign = 'center'; ctx.fillStyle = SEA; ctx.font = `800 24px ${font}`;
+    ctx.fillText(I18n.t('barcodeIsOld'), W / 2, y);
+    y += 14;
     const bw = Math.min(bc.width, W - 2 * PAD);
     const bh = bc.height * bw / bc.width;
     ctx.drawImage(bc, (W - bw) / 2, y, bw, bh);

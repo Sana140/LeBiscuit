@@ -87,7 +87,7 @@ a { color: var(--sea); font-weight: 700; }
 }
 .hero h1::before, .hero h1::after { content: ''; width: 34px; border-top: 3px dotted var(--gold); }
 
-.view { padding-bottom: calc(160px + var(--safe-b)); }
+.view { padding-bottom: calc(190px + var(--safe-b)); }
 
 /* Carte « tartelette » : fond chaux, liseré pointillé doré comme un glaçage */
 .card {
@@ -171,7 +171,7 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; }
 
 /* ---------- Dernier article scanné ---------- */
 .last-scan {
-  position: fixed; z-index: 30; left: 12px; right: 12px; bottom: calc(150px + var(--safe-b));
+  position: fixed; z-index: 30; left: 12px; right: 12px; bottom: calc(178px + var(--safe-b));
   display: flex; gap: 12px; align-items: center;
   background: var(--lime); border-radius: var(--radius);
   border: 3px solid var(--turq);
@@ -230,6 +230,8 @@ html[dir='rtl'] .fld > span { font-size: 0.85rem; }
 .total-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
 .total-row span { font: 700 1.25rem var(--font-title); }
 .total-row strong { font-size: 1.7rem; font-weight: 800; color: var(--gold); }
+.old-row { display: flex; justify-content: space-between; margin: -6px 0 10px; font-size: 0.85rem; color: rgba(255, 253, 248, 0.75); }
+.old-row .amount { font-weight: 800; }
 .actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
 .actions .btn, .closed-actions .btn { padding: 12px 8px; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .checkout-bar .btn-ghost { background: transparent; color: var(--lime); box-shadow: inset 0 0 0 2px rgba(255, 253, 248, 0.5); }
@@ -278,7 +280,12 @@ body.is-closed { background: #fff; }
   display: inline-block; font: 800 3.1rem/1.15 var(--font); color: var(--sea); margin: 6px 0 12px;
   padding: 0 10px 6px; border-bottom: 5px dotted var(--gold);
 }
+.compare { display: grid; gap: 4px; margin: 0 auto 14px; max-width: 340px; }
+.compare p { display: flex; justify-content: space-between; margin: 0; padding: 8px 14px; background: var(--sand); border-radius: 12px; color: var(--sea); font-weight: 600; }
+.barcode-label { margin: 0 0 4px; font-weight: 800; color: var(--sea); }
 .barcode-box { background: #fff; padding: 8px 0; }
+.sum-amounts { text-align: end; display: flex; flex-direction: column; }
+.f-oldsub { font-size: 0.72rem; }
 #total-barcode { width: 100%; height: auto; max-height: 230px; display: block; }
 .hint { color: var(--muted); font-size: 0.9rem; margin: 8px 0; }
 .closed-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }

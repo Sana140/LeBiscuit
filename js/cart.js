@@ -1,6 +1,7 @@
 /**
  * Panier : état + persistance localStorage.
- * Ligne : { id, code, name, price (millimes), mode 'unit'|'weight',
+ * Ligne : { id, code, name, price (millimes, nouveau prix), oldPrice (ancien prix),
+ *           mode 'unit'|'weight',
  *           refG, unitLabel, image, qty (pièces), grams (si poids) }
  */
 const Cart = (() => {
@@ -8,7 +9,7 @@ const Cart = (() => {
   const listeners = new Set();
   let state = load();
 
-  function empty() { return { status: 'open', lines: [], closedAt: null, total: 0 }; }
+  function empty() { return { status: 'open', lines: [], closedAt: null, total: 0, oldTotal: 0 }; }
 
   function load() {
     try {
@@ -23,13 +24,16 @@ const Cart = (() => {
     listeners.forEach((fn) => fn(state));
   }
 
-  /** Sous-total d'une ligne, en millimes. */
-  function subtotal(l) {
-    if (l.mode === 'weight') return Money.byWeight(l.price, l.grams || 0, l.refG || 1000);
-    return l.price * (l.qty || 0);
+  /** Sous-total d'une ligne, en millimes, au prix donné (nouveau par défaut). */
+  function subtotal(l, price = l.price) {
+    if (l.mode === 'weight') return Money.byWeight(price, l.grams || 0, l.refG || 1000);
+    return price * (l.qty || 0);
   }
+  /** Sous-total aux anciens prix. */
+  const oldSubtotal = (l) => subtotal(l, l.oldPrice ?? l.price);
 
   const total = () => state.lines.reduce((s, l) => s + subtotal(l), 0);
+  const oldTotal = () => state.lines.reduce((s, l) => s + oldSubtotal(l), 0);
   const isOpen = () => state.status === 'open';
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -45,6 +49,7 @@ const Cart = (() => {
     }
     const line = {
       id: uid(), code: product.code, name: product.name, price: product.price,
+      oldPrice: product.oldPrice ?? product.price,
       mode: product.mode, refG: product.refG, unitLabel: product.unitLabel,
       image: product.image, qty: product.mode === 'weight' ? 1 : 1,
       grams: product.mode === 'weight' ? grams : null,
@@ -79,13 +84,14 @@ const Cart = (() => {
   function close() {
     state.status = 'closed';
     state.total = total();
+    state.oldTotal = oldTotal();
     state.closedAt = new Date().toISOString();
     save();
   }
 
   return {
     get state() { return state; },
-    subtotal, total, isOpen, add, update, remove, clear, close,
+    subtotal, oldSubtotal, total, oldTotal, isOpen, add, update, remove, clear, close,
     onChange: (fn) => listeners.add(fn),
   };
 })();
